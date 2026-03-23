@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rick and Morty Characters Gabriel Guerra-76907</title>
+    <script src="list-remote.js" defer></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0 auto; background-color: #f0f2f5; }
+        h1 { color: #333; text-align:center; margin-top: 20px; }
+        
+        #button-container { text-align: center; margin-bottom: 20px; padding: 20px; }
+        
+        /* Estilo de los botones */
+        .btn {
+            display: inline-block; padding: 10px 20px; font-weight: bold;
+            color: #fff; background-color: #007BFF;
+            border: none; border-radius: 5px; cursor: pointer;
+            font-size: 18px; transition: background-color 0.3s ease;
+            margin: 5px;
+        }
+        .btn:hover { background-color: #0056b3; }
+        .btn-rick { background-color: #97ce4c; color: #24325f; } /* Color temático */
+
+        /* Contenedor de las tarjetas */
+        #remote-data-container { 
+            max-width: 90%; 
+            margin: 20px auto; 
+            padding: 20px; 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); 
+            gap: 20px; 
+        }
+
+        /* Estilo de cada tarjeta de personaje */
+        .character-card {
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .character-card img { 
+            max-width: 100%; 
+            border-radius: 8px; 
+            display: block; 
+            margin: 0 auto 10px; 
+        }
+
+        .character-card h3 { margin: 10px 0; color: #333; }
+        .character-card p { font-size: 16px; color: #666; }
+    </style>
+</head>
+<body>
+
+    <h1>Rick and Morty API Explorer</h1>
+    
+    <div id="button-container">
+        <button class="btn btn-rick" id="btn-characters">Load Rick & Morty</button>
+        <button class="btn" id="btn-countries">Load Countries</button>
+        <button class="btn" id="btn-users">Load Users</button>
+    </div>
+
+    <div id="remote-data-container"></div>
+
+
+    <script>
+        // --- FUNCIONES PARA RICK AND MORTY ---
+
+async function fetchCharactersData() {
+    try {
+        const response = await fetch("https://rickandmortyapi.com/api/character");
+        if (!response.ok) {
+            console.log(`Error en la red - Status: ${response.status}`);
+            return;
+        }
+        const data = await response.json();
+        
+        // Logueamos los datos para que veas la estructura en la consola
+        console.log("Datos de Rick and Morty:", data);
+        
+        // Pasamos data.results que es donde está el array de personajes
+        displayCharactersData(data.results);
+    } catch (error) {
+        const container = document.getElementById("remote-data-container");
+        container.innerHTML = '<p class="error">⚠️ Error al cargar personajes.</p>';
+        console.error(`Error: ${error}`);
+    }
+}
+
+function displayCharactersData(charactersArray) {
+    const container = document.getElementById("remote-data-container");
+    let htmlOutput = "";
+
+    // Usamos .forEach() como pedía el ejercicio
+    charactersArray.forEach(character => {
+        htmlOutput += `
+        <div class="character-card">
+            <img src="${character.image}" alt="${character.name}" width="150">
+            <p>
+                <b>${character.name}</b><br>
+                Estado: ${character.status}<br>
+                Especie: ${character.species}
+            </p>
+        </div>
+        `;
+    });
+
+    container.innerHTML = htmlOutput;
+}
+
+// --- TUS FUNCIONES EXISTENTES (PAÍSES Y USUARIOS) ---
+
+async function fetchCountriesData() {
+    try {
+        const response = await fetch("https://restcountries.com/v3.1/region/europe");
+        if (!response.ok) return;
+        const data = await response.json();
+        displayCountriesData(data);
+    } catch (error) {
+        console.error(error);
+    }
+}
+
+async function fetchUsersData() {
+    try {
+        const response = await fetch("https://randomuser.me/api/?results=10");
+        if (!response.ok) return;
+        const data = await response.json();
+        displayUsersData(data.results);
+    } catch (error) {
+        console.error(error);
+    }
+}
+
+function displayCountriesData(countriesArray) {
+    const container = document.getElementById("remote-data-container");
+    let htmlOutput = "";
+    countriesArray.forEach(country => {
+        htmlOutput += `
+        <div style="border: 1px solid #ccc; padding: 12px; border-radius: 6px;">
+            <img src="${country.flags.png}" alt="Flag" width="50">
+            <p><b>${country.name.common}</b><br>Capital: ${country.capital[0]}</p>
+        </div>`;
+    });
+    container.innerHTML = htmlOutput;
+}
+
+function displayUsersData(usersArray) {
+    const container = document.getElementById("remote-data-container");
+    let htmlOutput = "";
+    usersArray.forEach(user => {
+        htmlOutput += `
+        <div style="border: 1px solid #ccc; padding: 12px; border-radius: 6px;">
+            <img src="${user.picture.thumbnail}" alt="User" width="50">
+            <p><b>${user.name.first} ${user.name.last}</b><br>${user.email}</p>
+        </div>`;
+    });
+    container.innerHTML = htmlOutput;
+}
+
+// --- EVENT LISTENER ACTUALIZADO ---
+
+document.getElementById("button-container").addEventListener("click", function (e) {
+    if (e.target.id === "btn-characters") {
+        fetchCharactersData();
+    } else if (e.target.id === "btn-countries") {
+        fetchCountriesData();
+    } else if (e.target.id === "btn-users") {
+        fetchUsersData();
+    }
+});
+
+
+    </script>
+
+
+</body>
+</html>
